@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>까비와 독립의 등불 | 횡계초 5머루</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24304a;--paper:#fffaf0;--paper2:#f4e8cf;--line:#e0c999;--navy:#2c4a7a;--navy2:#1c3157;--red:#c9533a;--red2:#963a26;--gold:#f0b429;--ok:#3b8f5a;--muted:#7a6a4f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);font-size:21px;line-height:1.6;
+  background:linear-gradient(180deg,#1f2c4a 0,#5b5577 40%,#d99a6c 78%,#f6d49a 100%) fixed}
+h1,h2,h3,button,.jua{font-family:'Jua','Malgun Gothic',sans-serif;font-weight:400}
+button{touch-action:manipulation}
+#app{max-width:1000px;margin:0 auto;padding:14px 14px 34px;position:relative;z-index:1}
+#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#petals i{position:absolute;bottom:-20px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 10px 3px rgba(255,200,90,.6);opacity:.7;animation:drift linear infinite}
+@keyframes drift{to{transform:translate(-60px,-115vh)}}
+
+#hud{background:rgba(44,74,122,.92);border-radius:18px;padding:10px 14px;margin-bottom:14px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#hud.hidden{display:none}
+.road{display:flex;align-items:center;margin-bottom:10px}
+.node{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-family:'Jua',sans-serif;background:#47669a;border:3px solid #7f9cc9;color:#e3ecfa}
+.node.done{background:var(--ok);border-color:#9fe0b8;color:#fff}
+.node.now{background:var(--gold);border-color:#fff1c2;color:#4a3300;transform:scale(1.15);box-shadow:0 0 14px #ffd95a}
+.seg{flex:1;height:5px;background:#47669a;border-radius:3px;margin:0 3px}
+.seg.done{background:#9fe0b8}
+.bag{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{width:60px;height:60px;border-radius:14px;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;background:rgba(0,0,0,.18);font-family:'Jua',sans-serif}
+.slot img{width:52px;height:52px;object-fit:contain}
+.slot.has{border:2px solid var(--gold);background:rgba(240,180,41,.25)}
+.coin{font-family:'Jua',sans-serif;font-size:22px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px}
+.who{font-size:17px;opacity:.9}
+.reset{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:12px;padding:8px 14px;font-size:17px;min-height:44px;cursor:pointer}
+
+.card{background:var(--paper);border:4px solid var(--line);border-radius:24px;padding:24px 26px;box-shadow:0 12px 30px rgba(90,60,20,.25);animation:pop .3s ease}
+@keyframes pop{from{transform:translateY(14px)}to{transform:none}}
+.tag{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:3px 16px;font-family:'Jua',sans-serif;font-size:18px}
+.tag.red{background:var(--red)}
+.school{display:inline-block;background:var(--red);color:#fff;border-radius:14px;padding:6px 20px;font-family:'Jua',sans-serif;font-size:26px;margin-bottom:6px;box-shadow:0 4px 0 var(--red2)}
+h1{font-size:46px;margin:.15em 0;line-height:1.25;color:var(--navy2)}
+h2{font-size:34px;margin:.25em 0 .35em;color:var(--navy2)}
+.center{text-align:center}
+.scene{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin:8px 0 14px;background:var(--paper2)}
+.key{background:linear-gradient(transparent 55%,#ffd98a 55%);font-weight:700}
+.guide{display:flex;gap:12px;align-items:center;margin:12px 0}
+.guide img{width:88px;height:88px;object-fit:contain;flex:0 0 auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.guide div{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 16px;flex:1}
+.chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;text-align:center;min-width:130px;flex:0 1 auto}
+.chip img{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto}
+.chip small{display:block;color:var(--muted);font-size:.8em;line-height:1.4}
+.chip b.big{font-size:1.5em;color:var(--red)}
+.quote{background:#fbf3df;border-left:6px solid var(--red);border-radius:10px;padding:10px 16px;margin:10px 0}
+.quote small{display:block;color:var(--muted)}
+
+.btn{display:inline-block;border:0;border-radius:18px;padding:14px 32px;min-height:62px;font-size:26px;cursor:pointer;color:#fff;background:var(--navy);box-shadow:0 5px 0 var(--navy2)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy2)}
+.btn.gold{background:var(--gold);color:#4a3300;box-shadow:0 5px 0 #a87a0c}
+.btn.red{background:var(--red);box-shadow:0 5px 0 var(--red2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.sm{font-size:19px;padding:8px 18px;min-height:48px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+.qno{color:var(--muted);font-family:'Jua',sans-serif}
+.qtext{font-size:29px;font-family:'Jua',sans-serif;margin:6px 0 16px;line-height:1.4}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;min-height:64px;font-size:23px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+.opt.sel{border-color:var(--navy);background:#e3ebf8}
+.opt.ok{border-color:var(--ok);background:#dff3e3}
+.opt.no{border-color:var(--red);background:#fbe1dd;animation:shake .35s}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ox .opt{font-size:80px;text-align:center;font-family:'Jua',sans-serif;padding:12px}
+.ox .o{color:#2a6fb0}.ox .x{color:var(--red)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+input.ans,textarea.ans,select.ans{font:inherit;font-size:28px;padding:12px 16px;border:3px solid var(--line);border-radius:16px;background:#fff;color:inherit}
+input.ans{width:min(100%,380px);text-align:center}
+textarea.ans{width:100%;min-height:220px;font-size:24px;line-height:1.6}
+input.ans:focus,textarea.ans:focus,select.ans:focus{outline:none;border-color:var(--navy)}
+.idrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.idrow input.ans{width:200px}
+.idrow select.ans{width:150px;text-align:center}
+.seq{min-height:70px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;margin-bottom:12px}
+.seq:empty::before{content:'아래 카드를 순서대로 눌러 보세요';color:#a08f70;padding-left:8px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--navy);color:#fff;border-radius:14px;padding:10px 16px;min-height:54px;font-size:21px;border:0;font-family:inherit;cursor:pointer}
+.pill.pool{background:#fff;color:var(--ink);border:3px solid var(--line)}
+.pill.used{visibility:hidden}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.match .opt{display:flex;align-items:center;gap:10px}
+.match img{width:70px;height:70px;object-fit:contain;flex:0 0 auto}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;font-size:22px;display:none}
+.fb.bad{display:block;background:#fbe1dd;border:2px solid var(--red)}
+.fb.good{display:block;background:#dff3e3;border:2px solid var(--ok)}
+/* 분류 */
+.sortcard{background:#fff;border:3px solid var(--line);border-radius:18px;padding:18px;text-align:center;font-size:27px;font-family:'Jua',sans-serif;margin-bottom:14px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bins .btn{width:100%;min-height:92px}
+/* 그림 순서 */
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frame{position:relative;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px;cursor:pointer;font-family:inherit;color:inherit;font-size:19px;text-align:center}
+.frame img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px;background:var(--paper2)}
+.frame .num{position:absolute;top:-12px;left:-12px;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;font-family:'Jua',sans-serif;font-size:30px;display:none;place-items:center;border:3px solid #fff}
+.frame.on{border-color:var(--red)}
+.frame.on .num{display:grid}
+/* 신분 게임 */
+.scale{display:grid;gap:10px}
+.scale .opt{display:flex;align-items:center;gap:14px}
+.scale .opt b{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:'Jua',sans-serif;font-size:24px}
+.qpic{display:block;width:min(260px,70%);height:auto;margin:0 auto 14px;object-fit:contain}
+input.ans.short{width:min(100%,520px);font-size:26px}
+/* 빙고 */
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:12px auto}
+.bingo button{aspect-ratio:1;border-radius:18px;border:3px solid var(--line);background:#fff;font-family:'Jua',sans-serif;font-size:42px;color:var(--ink);cursor:pointer}
+.bingo button.cur{border-color:var(--gold);background:#fff4cf}
+.bingo button.t{background:#d6e4f7;border-color:var(--navy);color:var(--navy2)}
+.bingo button.f{background:#e7e4df;border-color:#c9c4bb;color:#9a938a}
+.bingo button.line{background:var(--gold);border-color:#a87a0c;color:#4a3300}
+
+.item{width:190px;height:190px;object-fit:contain;animation:spin .8s ease}
+@keyframes spin{from{transform:scale(0) rotate(-160deg)}to{transform:none}}
+.locks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.locks img{width:62px;height:62px;object-fit:contain;animation:spin .6s both}
+.cert{border:8px double var(--red);border-radius:18px;padding:20px;background:#fff3ef;text-align:center}
+.letterbox{white-space:pre-wrap;text-align:left;background:#fbf3df;border-radius:12px;padding:12px 16px;border:2px solid var(--line)}
+.note{font-size:.85em;color:var(--muted)}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#confetti i{position:absolute;top:-20px;width:12px;height:18px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+footer{color:#4a3d28;background:rgba(255,250,240,.88);border-radius:16px;padding:10px;font-size:17px;text-align:center;margin-top:16px}
+footer a{display:inline-block;padding:10px;color:#4a3d28;text-decoration:underline;font-size:17px;min-height:44px;cursor:pointer;font-family:inherit}
+.sendstate{font-size:20px;color:var(--muted);text-align:center;margin-top:8px}
+@media(max-width:640px){
+  body{font-size:19px}h1{font-size:34px}h2{font-size:27px}.qtext{font-size:24px}
+  .card{padding:18px 14px}.opts.two,.match{grid-template-columns:1fr}.opt{font-size:21px}
+  .node{width:32px;height:32px;font-size:15px}.slot{width:46px;height:46px}.slot img{width:40px;height:40px}
+  .school{font-size:21px}
+}
+/* 3차시 묶음 */
+.road{align-items:flex-end;justify-content:center}
+.seg{max-width:60px;margin-bottom:19px}
+.grp{text-align:center}.grp small{display:block;font-family:'Jua',sans-serif;font-size:17px;margin-bottom:6px}
+.gn{display:flex;gap:6px;justify-content:center}
+.chap{background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px;margin:14px 0}
+.chap.clear{border-color:var(--ok);background:#f1faf3}
+.chap.gate{background:#fff4d6;border-color:var(--gold)}
+.chead{display:flex;align-items:center;gap:12px}
+.chead>div{flex:1;font-family:'Jua',sans-serif;font-size:25px;line-height:1.3}.chead b{font-weight:400}
+.chead small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:17px;color:var(--muted)}
+.cno{flex:0 0 auto;background:var(--navy);color:#fff;font-family:'Jua',sans-serif;font-size:24px;border-radius:14px;padding:8px 14px}
+.cnt{font-family:'Jua',sans-serif;font-size:21px;color:var(--navy)}
+.clear .cnt{color:#2b6e44}
+.mlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px;margin-top:12px}
+.mbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:10px;min-height:96px;font-family:inherit;font-size:19px;line-height:1.35;color:inherit;cursor:pointer}
+.mbtn img{width:84px;height:70px;object-fit:cover;border-radius:10px;flex:0 0 auto}.mbtn img.it{object-fit:contain}
+.mbtn b{font-family:'Jua',sans-serif;font-weight:400;font-size:21px}
+.mbtn small{display:block;color:var(--red2);font-size:17px}
+.mbtn.done{border-color:var(--ok)}.mbtn.done small{color:#2b6e44}
+.mbtn:disabled{opacity:.55;cursor:default}
+.notebox{background:#fbf3df;border:2px solid var(--line);border-radius:16px;padding:12px 18px;margin:12px 0;text-align:left}
+.notebox ul{margin:6px 0;padding-left:24px}.notebox li{margin:4px 0}
+.secret{white-space:pre-line;background:#fbf0d2;border:2px dashed #b08d4a;border-radius:14px;padding:14px 20px;margin:0 auto 14px;max-width:460px;font-size:25px;line-height:1.8;font-family:'Jua',sans-serif}
+.secret small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:17px;color:var(--muted)}
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.people .opt{padding:8px;text-align:center}.people img{width:100%;height:230px;object-fit:contain;display:block}
+.qa{margin:0 0 12px;white-space:pre-wrap}.qa b{display:block;color:var(--navy)}
+@media(max-width:640px){.people{grid-template-columns:1fr 1fr}.people img{height:170px}.seg{min-width:4px;margin:0 2px 14px}.gn{gap:3px}.chead>div{font-size:21px}.cno{font-size:20px;padding:6px 10px}.secret{font-size:21px;padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="petals"></div>
+<div id="app">
+  <div id="hud" class="hidden"></div>
+  <main id="screen"></main>
+  <footer>5학년 2학기 사회 3단원 · 3-1 ~ 3-3 (교과서 116~127쪽)<br>
+    <a href="teacher.html">선생님 화면</a></footer>
+</div>
+<div id="confetti"></div>
+
+<script src="js/app-info.js"></script>
+<script>
+const CLASS_NAME = '횡계초 5머루';
+const img = n => `assets/${n}.webp`;
+const kkabi = t => `<div class="guide"><img src="${img('kkabi')}" alt="까치 까비"><div>${t}</div></div>`;
+
+/* ===================== 차시 ===================== */
+const CHAPTERS = [
+  {no:'3-1', title:'1900년대로 떠나요', sub:'단원 도입 · 교과서 116~121쪽', ms:[0,1],
+    note:['1900년대에는 <b>한복, 서양식 옷, 일본식 옷</b>이 섞여 있었어요.','<b>전차, 인력거, 마차</b>가 거리를 오갔어요.','3단원에서는 <b>일제에 맞선 저항 → 8·15 광복 → 6·25 전쟁</b>을 배워요.']},
+  {no:'3-2', title:'나라를 지키려고 저항한 사람들', sub:'을사늑약과 의병 · 교과서 122~124쪽', ms:[2,3,4],
+    note:['<b>을사늑약</b>(1905) : 대한 제국이 일제에 <b>외교권</b>을 빼앗겼어요.','<b>항일 의병 운동</b> : 나이와 신분이 다양한 사람들이 참여했고, 군대 해산 뒤 군인들이 함께하며 더욱 활발해졌어요.','일제의 탄압으로 많은 의병이 <b>만주나 연해주</b>로 건너가 싸웠어요.']},
+  {no:'3-3', title:'일제 통치 시기의 고통과 저항', sub:'식민 통치와 독립운동 · 교과서 125~127쪽', ms:[5,6],
+    note:['일제는 <b>조선 총독부</b>를 설치하고, <b>헌병</b>에게 경찰 임무를 맡겼어요.','교사에게 <b>칼</b>을 차게 했고, 전국에서 <b>토지 조사 사업</b>을 했어요.','독립운동가들은 국외에 <b>학교</b>를 세우고 <b>독립운동 단체</b>를 만들었어요. (이회영 : 신흥 무관 학교, 안창호 : 흥사단)']}
+];
+
+/* ===================== 미션 데이터 ===================== */
+const MISSIONS = [
+/* ---------- 3-1 ---------- */
+{
+  title:'1900년대의 거리', pic:'m1', item:{img:'i1', name:'인력거'},
+  story:[
+    `${kkabi('안녕! 나는 까치 <b>까비</b>야. <b>독립의 등불</b>이 모두 꺼져 버렸어. 1900년대로 가서 그때의 물건 <b>7개</b>를 모으면 등불을 다시 켤 수 있어!')}
+     <p>서울에는 <b>옛 서울역</b> 건물이 지금도 남아 있어요. 나라를 빼앗긴 시기인 1925년에 지어진 건물이에요.</p>
+     <p>그 무렵 우리나라 거리는 <span class="key">아주 빠르게 달라지고</span> 있었어요. 어떤 모습이었을까요?</p>`,
+    `<p><b>옷차림</b>이 달라졌어요.</p>
+     <div class="chips">
+       <div class="chip"><b>어른들</b><small>주로 흰색 한복</small></div>
+       <div class="chip"><b>남학생</b><small>일본식 교복</small></div>
+       <div class="chip"><b>여학생</b><small>흰 저고리와 검은 치마</small></div>
+       <div class="chip"><b>신사</b><small>두루마기에 서양식 모자</small></div>
+     </div>
+     <p>→ <span class="key">한복, 서양식 옷, 일본식 옷이 섞여 있었어요.</span></p>
+     <p><b>교통수단</b>도 여러 가지였어요. <span class="key">전차, 인력거, 마차</span>가 다녔지요. 사람이 끄는 <b>인력거</b>는 일한 대가로 주는 <b>품삯이 쌌기 때문에</b> 많이 다닐 수 있었어요.</p>`
+  ],
+  qs:[
+    {type:'match', q:'1900년대 사람들의 옷차림을 짝지어 보세요!', pairs:[['','남학생','일본식 교복'],['','여학생','흰 저고리와 검은 치마'],['','신사','두루마기에 서양식 모자']], hint:'이야기 속 옷차림 카드를 떠올려 보세요.'},
+    {type:'choice', q:'이런 옷차림을 보고 알 수 있는 사실은 무엇일까요?', opts:['한복, 서양식 옷, 일본식 옷이 섞여 있었다','모든 사람이 한복만 입었다','모든 사람이 서양식 옷만 입었다','옷차림이 조선 시대와 똑같았다'], a:0, hint:'세 사람의 옷이 서로 달랐어요.'},
+    {type:'multi', q:'1900년대 거리에서 볼 수 있던 교통수단을 모두 고르세요. (3개)', opts:['전차','인력거','마차','고속 열차','지하철'], a:[0,1,2], hint:'땅 위로 다니던 세 가지예요.'},
+    {type:'pic', q:'이 교통수단의 이름은 무엇일까요?', pic:'i1', opts:['인력거','전차','가마','자전거'], a:0, hint:'사람의 힘(인력)으로 끌어요.'},
+    {type:'choice', q:'사람이 끄는 인력거가 많이 다닐 수 있었던 까닭은 무엇일까요?', opts:['일한 대가로 주는 품삯이 쌌기 때문에','말이 한 마리도 없었기 때문에','전차보다 훨씬 빨랐기 때문에','나라에서 꼭 타게 했기 때문에'], a:0, hint:'일한 대가로 받는 돈을 생각해 보세요.'}
+  ]
+},
+{
+  title:'동지를 찾아라!', pic:'m2', item:{img:'i2', name:'비밀 편지'},
+  story:[
+    `<p>어느 날, 봉투에 든 <b>비밀 편지</b>가 도착했어요. 편지에는 <b>동지</b>를 만나라고 적혀 있었지요.</p>
+     <p><span class="key">동지</span>는 <b>어떤 뜻을 같이하는 사람</b>을 말해요. 나라를 되찾으려는 사람들은 서로를 동지라고 불렀어요.</p>
+     <p><span class="key">일제</span>는 <b>일본 제국</b>의 줄임말이에요. 우리나라를 침략한 시기의 일본을 이렇게 불러요.</p>
+     ${kkabi('편지의 비밀을 풀어서 동지를 찾아 줘. 들키지 않게 조심!')}`,
+    `<p>3단원에서는 이런 이야기를 배워요.</p>
+     <div class="chips">
+       <div class="chip">① <b>일제에 맞선<br>저항</b><small>을사늑약, 의병</small></div>
+       <div class="chip">② <b>3·1 운동</b><small>1919년</small></div>
+       <div class="chip">③ <b>8·15 광복</b><small>1945년</small></div>
+       <div class="chip">④ <b>6·25 전쟁</b><small>1950년</small></div>
+     </div>
+     <p>공부하기 전에 <b>탐구 질문</b>을 만들어 보면 더 재미있어요. <span class="key">왜, 어떻게, 무엇을</span>에 핵심 낱말을 붙여 보세요.</p>
+     <p>예) <b>왜</b> + 일제 → 왜 우리는 일제에게 식민 통치를 받았을까?</p>`
+  ],
+  qs:[
+    {type:'choice', q:'"동지"는 어떤 사람일까요?', opts:['어떤 뜻을 같이하는 사람','같은 집에 사는 사람','나이가 같은 사람','물건을 파는 사람'], a:0, hint:'같을 동(同), 뜻 지(志)!'},
+    {type:'input', q:'"일본 제국"을 줄여서 무엇이라고 할까요?', a:['일제'], ph:'초성: ㅇㅈ', hint:'일본의 "일" + 제국의 "제"'},
+    {type:'choice', q:'편지에 숨은 만날 장소를 찾아보세요!', pre:'책을 좋아하는 동지에게,\n방 안에 등불이 켜지면\n에움길을 돌아서\n서두르지 말고 오시오.', preNote:'* 에움길 : 빙 둘러 가는 길', opts:['책방','빵집','사진관','한약방'], a:0, hint:'각 줄의 첫 글자를 위에서 아래로 읽어 보세요.'},
+    {type:'people', q:'책방에 네 사람이 있어요. 단서를 보고 동지를 찾으세요!', clues:['나는 한복 두루마기를 입었소.','머리에는 서양식 모자를 썼소.','손에는 가방을 들고 있겠소.'], opts:['p1','p2','p3','p4'], a:0, hint:'세 가지 단서에 모두 맞는 사람은 한 명뿐이에요.'},
+    {type:'order', q:'3단원에서 배울 일을 일어난 순서대로 놓아 보세요!', items:['3·1 운동','8·15 광복','6·25 전쟁'], hint:'1919년 → 1945년 → 1950년'},
+    {type:'short', q:'3단원에서 가장 궁금한 것을 질문으로 써 보세요.', ex:'우리는 어떻게 광복을 했을까?', hint:''}
+  ]
+},
+/* ---------- 3-2 ---------- */
+{
+  title:'억지로 맺은 조약, 을사늑약', pic:'m3', item:{img:'i3', name:'찍히지 않은 도장'},
+  story:[
+    `<p>1936년 베를린 올림픽 마라톤에서 <b>손기정</b> 선수가 금메달을 땄어요. 그런데 가슴에는 태극기가 아니라 <span class="key">일장기(일본 국기)</span>가 달려 있었어요.</p>
+     <p>우리나라 선수가 왜 일장기를 달아야 했을까요? <b>나라를 빼앗겼기 때문</b>이에요. 어떻게 그런 일이 일어났는지 시간을 거슬러 올라가 봐요.</p>`,
+    `<p>청, 일본, 러시아 등 여러 나라가 우리나라를 차지하려고 다투었어요.</p>
+     <p>고종은 우리나라가 <b>자주독립국</b>임을 알리려고 1897년에 <span class="key">대한 제국</span>을 선포했어요.</p>
+     <p>하지만 일제는 <b>청, 러시아와 벌인 전쟁에서 이기면서</b> 대한 제국에 대한 영향력을 키웠어요.</p>`,
+    `<p><b>1905년(을사년)</b>, 일제는 <span class="key">을사늑약</span>을 강제로 맺게 했어요. <b>늑약</b>은 <b>억지로 맺어진 조약</b>이라는 뜻이에요.</p>
+     <p>이 조약으로 대한 제국은 <span class="key">외교권</span>, 곧 다른 나라와 자유롭게 교류할 권리를 빼앗겼어요.</p>
+     <p>고종은 끝까지 반대했고, 조약 문서에는 <b>고종의 도장이 없어요</b>. 하지만 찬성한 다섯 대신(<b>을사오적</b>)을 앞세워 조약이 강제로 체결되었어요.</p>
+     <p>일제는 <b>통감부</b>를 세워 대한 제국의 외교권을 행사했어요. 초대 통감은 <b>이토 히로부미</b>였어요.</p>`
+  ],
+  qs:[
+    {type:'choice', q:'손기정 선수가 일장기를 달고 올림픽에 나간 까닭은?', opts:['일제에 나라를 빼앗긴 때였기 때문에','일본에서 태어났기 때문에','태극기를 집에 두고 왔기 때문에','일장기를 더 좋아했기 때문에'], a:0, hint:'1936년에 우리나라가 어떤 상황이었는지 생각해 보세요.'},
+    {type:'order', q:'일어난 순서대로 놓아 보세요!', items:['대한 제국을 선포함','일제가 러시아와의 전쟁에서 이김','을사늑약이 강제로 맺어짐'], hint:'일제는 전쟁에서 이겨 힘을 키운 뒤 조약을 강요했어요.'},
+    {type:'choice', q:'"늑약"은 무슨 뜻일까요?', opts:['억지로 맺어진 조약','서로 기쁘게 맺은 조약','아주 오래된 조약','비밀로 지킨 약속'], a:0, hint:'고종은 이 조약에 반대했어요.'},
+    {type:'input', q:'을사늑약으로 대한 제국이 일제에 빼앗긴 것은?', a:['외교권'], ph:'초성: ㅇㄱㄱ', hint:'다른 나라와 자유롭게 교류할 권리예요.'},
+    {type:'multi', q:'을사늑약이 정당하지 않은 까닭을 모두 고르세요. (3개)', opts:['고종이 조약 체결에 반대했다','조약 문서에 고종의 도장이 없다','일제가 강제로 맺게 했다','백성이 모두 찬성했다','외국의 왕이 대신 맺어 주었다'], a:[0,1,2], hint:'"억지로" 맺었다는 증거를 찾아보세요.'},
+    {type:'ox', q:'을사늑약 뒤에도 대한 제국은 다른 나라와 자유롭게 조약을 맺을 수 있었다.', a:'X', hint:'외교권을 빼앗기면 어떻게 될까요?'}
+  ]
+},
+{
+  title:'가만히 있을 수 없다!', pic:'m4', item:{img:'i4', name:'특사의 가방'},
+  story:[
+    `<p>을사늑약이 맺어졌다는 소식에 백성들은 크게 분노했어요.</p>
+     <div class="chips">
+       <div class="chip"><b>상인</b><small>상점 문을 닫았어요</small></div>
+       <div class="chip"><b>학생</b><small>등교를 거부했어요</small></div>
+       <div class="chip"><b>양반과 백성</b><small>의병을 일으켰어요</small></div>
+     </div>
+     <p><span class="key">의병</span>은 외적의 침략에 맞서 싸우려고 <b>스스로 모인 군대</b>예요. 최익현, 신돌석, 민종식 같은 의병장이 앞장섰어요.</p>`,
+    `<p>고종은 을사늑약이 <b>무효</b>임을 세계에 알리려고 했어요. 그래서 1907년, 네덜란드 <span class="key">헤이그</span>에서 열린 <b>만국 평화 회의</b>에 특사를 보냈어요.</p>
+     <p class="center"><b>이준 · 이상설 · 이위종</b></p>
+     <p><b>특사</b>는 <b>특별한 임무를 가지고 파견되는 사신</b>이에요.</p>
+     <p>하지만 일제의 방해로 특사들은 <span class="key">회의장에 들어가지 못했어요</span>.</p>
+     ${kkabi('회의장에는 못 들어갔지만, 나라를 지키려는 마음은 꺾이지 않았어!')}`
+  ],
+  qs:[
+    {type:'match', q:'을사늑약 소식을 들은 사람들의 행동을 짝지어 보세요!', pairs:[['','상인','상점 문을 닫았다'],['','학생','등교를 거부했다'],['','양반과 백성','의병을 일으켰다']], hint:'각자 자기 자리에서 할 수 있는 일로 저항했어요.'},
+    {type:'input', q:'외적의 침략에 맞서 싸우려고 스스로 모인 군대는?', a:['의병'], ph:'초성: ㅇㅂ', hint:'임진왜란 때도 활약했어요.'},
+    {type:'choice', q:'고종이 헤이그에 특사를 보낸 까닭은?', opts:['을사늑약이 무효임을 세계에 알리려고','네덜란드의 튤립을 사 오려고','새로운 배를 만드는 기술을 배우려고','일제와 친하게 지내려고'], a:0, hint:'고종은 을사늑약에 반대했어요.'},
+    {type:'multi', q:'헤이그 특사 세 사람을 모두 고르세요. (3명)', opts:['이준','이상설','이위종','손기정','이토 히로부미'], a:[0,1,2], hint:'세 사람 모두 성이 "이"이고, 우리나라 사람이에요.'},
+    {type:'ox', q:'헤이그 특사는 일제의 방해로 회의장에 들어가지 못했다.', a:'O', hint:'일제가 미리 알고 막았어요.'},
+    {type:'short', q:'내가 고종이라면 이 상황에서 뭐라고 말할까요?', ex:'세계에 우리 상황을 알리겠다', hint:''}
+  ]
+},
+{
+  title:'더 거세진 의병 운동', pic:'m5', item:{img:'i5', name:'의병의 나팔'},
+  story:[
+    `<p>헤이그 특사 사건을 계기로 일제는 <b>1907년</b>에 <span class="key">고종을 강제로 물러나게</span> 하고, 순종을 황제 자리에 앉혔어요.</p>
+     <p>같은 해, 일제는 <span class="key">대한 제국의 군대까지 해산</span>했어요.</p>
+     <p>군인들은 어디로 갔을까요? 많은 군인이 <b>의병에 들어갔어요</b>. 그래서 <span class="key">의병 운동은 더욱 활발해졌어요</span>.</p>`,
+    `<p>의병은 쓸 만한 총도 부족했고, 훈련을 받지 못한 사람도 많았어요. 그래도 <b>농민, 양반, 군인까지 나이와 신분이 다양한 사람들</b>이 함께 싸웠어요.</p>
+     <p>일제는 많은 군대를 보내 의병을 심하게 <b>탄압</b>했어요. 많은 의병이 <span class="key">만주와 연해주</span>로 건너가 계속 싸웠어요.</p>
+     <p><b>1909년</b>, 연해주에서 활동하던 의병 <span class="key">안중근</span>은 <b>하얼빈역</b>에서 침략에 앞장선 <b>이토 히로부미</b>를 처단했어요.</p>`
+  ],
+  qs:[
+    {type:'choice', q:'1907년에 군대가 해산된 뒤, 많은 군인은 어떻게 했을까요?', opts:['의병이 되어 일제에 맞서 싸웠다','모두 일본으로 여행을 떠났다','모두 상점을 열었다','일제의 경찰이 되어 의병을 막았다'], a:0, hint:'군대가 해산된 뒤 의병 운동이 어떻게 되었나요?'},
+    {type:'ox', q:'대한 제국 군대가 해산되면서 국내의 의병 활동은 움츠러들었다.', a:'X', hint:'군인들이 의병에 들어가 힘을 보탰어요.'},
+    {type:'multi', q:'당시 의병 활동의 특징을 모두 고르세요. (3개)', opts:['나이와 신분이 다양한 사람들이 참여했다','쓸 만한 총이 부족했다','해산된 군인들도 함께했다','훈련받은 군인만 들어갈 수 있었다','양반만 들어갈 수 있었다'], a:[0,1,2], hint:'"누구나" 힘을 모았어요.'},
+    {type:'choice', q:'많은 의병이 만주와 연해주로 건너간 까닭은?', opts:['일제의 탄압을 피해 계속 싸우려고','따뜻한 곳에서 쉬려고','금을 캐서 부자가 되려고','일제가 초대해서'], a:0, hint:'일제는 많은 군대를 보내 의병을 공격했어요.'},
+    {type:'input', q:'1909년 하얼빈역에서 이토 히로부미를 처단한 의병은?', a:['안중근','안중근 의사'], ph:'초성: ㅇㅈㄱ', hint:'초성은 ㅇㅈㄱ, 세 글자예요.'},
+    {type:'order', q:'3-2에서 배운 일을 순서대로 놓아 보세요!', items:['을사늑약','헤이그 특사 파견','고종의 강제 퇴위와 군대 해산','안중근의 의거'], hint:'1905년 → 1907년(특사가 먼저!) → 1909년'}
+  ]
+},
+/* ---------- 3-3 ---------- */
+{
+  title:'일제의 강압적인 통치', pic:'m6', item:{img:'i6', name:'농부의 호미'},
+  story:[
+    `<p>의병들이 힘껏 싸웠지만, <b>1910년</b>에 대한 제국은 <span class="key">나라의 주권</span>을 빼앗기고 일제의 <b>식민지</b>가 되었어요.</p>
+     <p><b>식민지</b>는 <b>다른 나라의 지배를 받는 지역</b>이에요.</p>
+     <p>일제는 <span class="key">조선 총독부</span>를 설치하고, 군인 출신을 총독으로 임명해 강압적으로 다스렸어요.</p>`,
+    `<p>군인인 <span class="key">헌병</span>에게 <b>경찰 일</b>을 맡겨 사람들을 감시하고 독립운동을 탄압했어요.</p>
+     <p>학교도 달라졌어요. <b>선생님은 제복을 입고 칼을 찼고</b>, <b>'국어' 교과서는 일본어</b>로 쓰여 있었어요. 학교는 무서운 곳이 되었지요.</p>`,
+    `<p>일제는 땅 주인을 확인한다며 전국에서 <span class="key">토지 조사 사업</span>을 했어요.</p>
+     <p>글을 잘 모르거나, 집안이 함께 쓰는 땅처럼 <b>주인이 분명하지 않은 땅</b>은 신고하지 못하기도 했어요. 일제는 그런 땅을 차지했어요.</p>
+     <p>많은 농민이 <b>농사지을 땅을 잃고</b>, 남의 땅을 빌려 <b>불리한 조건</b>으로 농사를 지어야 했어요.</p>`
+  ],
+  qs:[
+    {type:'choice', q:'"식민지"는 무슨 뜻일까요?', opts:['다른 나라의 지배를 받는 지역','나무를 많이 심은 땅','농사가 아주 잘되는 땅','여러 나라가 함께 쓰는 땅'], a:0, hint:'1910년에 우리나라가 나라의 주권을 빼앗겼어요.'},
+    {type:'input', q:'일제가 우리나라를 다스리려고 설치한 기관은? 조선 □□□', a:['총독부','조선총독부'], ph:'초성: ㅊㄷㅂ', hint:'"총독"이 일하는 곳이에요.'},
+    {type:'choice', q:'일제가 군인인 헌병에게 경찰 일을 맡긴 까닭은?', opts:['사람들을 감시하고 독립운동을 막으려고','길을 친절하게 알려 주려고','농사일을 도와주려고','경찰이 모두 쉬는 날이어서'], a:0, hint:'일제는 우리 민족이 저항하지 못하게 하려고 했어요.'},
+    {type:'sort', q:'오늘날 학교일까요, 일제 통치 시기 학교일까요?', bins:['오늘날 학교','일제 통치 시기 학교'], items:[['선생님이 칼을 차고 있다',1],['국어 시간에 한글로 된 책을 읽는다',0],['국어 교과서가 일본어로 쓰여 있다',1],['선생님이 군인처럼 제복을 입었다',1],['내 생각을 자유롭게 발표한다',0]], hint:'학교 분위기가 무서웠던 때를 떠올려 보세요.'},
+    {type:'order', q:'토지 조사 사업으로 생긴 일을 순서대로 놓아 보세요!', items:['일제가 땅 주인을 확인한다고 함','신고하지 못한 사람이 생김','일제가 그 땅을 차지함','농민이 농사지을 땅을 잃음'], hint:'조사 → 신고하지 못함 → 빼앗김 → 힘든 생활'},
+    {type:'short', q:'그 시기에 학교를 다녔다면 어떤 마음이 들었을까요?', ex:'선생님이 칼을 차서 무서웠을 것', hint:''}
+  ]
+},
+{
+  title:'나라 밖에서 이어 간 독립운동', pic:'m7', item:{img:'i7', name:'낡은 일기장'},
+  story:[
+    `<p>일제의 강압적인 통치 때문에 <b>국내에서는 독립운동을 하기 어려웠어요</b>. 그래서 많은 독립운동가가 <span class="key">국외로 옮겨 가 학교를 세우고 독립운동 단체를 만들었어요</span>.</p>
+     <p><b>이회영</b> : 집안의 <b>전 재산</b>을 들여 만주에 <span class="key">신흥 강습소(신흥 무관 학교)</span>를 세우고 독립군을 길렀어요.</p>
+     <p><b>안창호</b> : 미국에서 <span class="key">흥사단</span>을 만들어 우리 민족의 실력을 키우는 데 앞장섰어요.</p>`,
+    `<p>국외에서의 생활은 어땠을까요?</p>
+     <p>「<b>서간도 시종기</b>」는 이회영의 아내 <b>이은숙</b>이 만주에서 겪은 일을 쓴 기록이에요. 추위와 가난 속에서 <span class="key">매우 힘들게 살았던 모습</span>이 담겨 있어요.</p>
+     <p>재산이 많았던 독립운동가도 있었지만, 독립운동에 모두 쏟아서 가난하게 살았어요. 그래도 독립의 꿈은 포기하지 않았어요.</p>
+     ${kkabi('이제 마지막 이야기야. 이 일기장에 담긴 마음을 꼭 기억해 줘.')}`
+  ],
+  qs:[
+    {type:'choice', q:'독립운동가들이 국외로 옮겨 간 까닭은 무엇일까요?', opts:['일제의 강압적인 통치로 국내 활동이 어려워서','다른 나라를 구경하고 싶어서','국내에 독립운동가가 너무 많아서','더 편하게 살고 싶어서'], a:0, hint:'헌병이 사람들을 감시하고 있었어요.'},
+    {type:'match', q:'독립운동가와 한 일을 짝지어 보세요!', pairs:[['','이회영','만주에 신흥 무관 학교를 세움'],['','안창호','미국에서 흥사단을 만듦'],['','이은숙','「서간도 시종기」를 남김']], hint:'만주 = 학교, 미국 = 단체, 아내가 쓴 기록'},
+    {type:'ox', q:'독립운동가들은 부자여서 국외에서 편하게 살았다.', a:'X', hint:'재산을 모두 독립운동에 쏟았어요.'},
+    {type:'input', q:'안창호가 미국에서 만든 단체의 이름은?', a:['흥사단'], ph:'초성: ㅎㅅㄷ', hint:'초성은 ㅎㅅㄷ, 세 글자예요.'},
+    {type:'letter', q:'독립운동가께 짧은 감사 편지를 써 보세요.', min:20, ph:'독립운동가께,', ex:'추운 곳에서도 포기하지 않으셔서 감사합니다. 지켜 주신 나라를 소중히 여기겠습니다.', hint:''}
+  ]
+}
+];
+
+const BINGO = [
+  ['을사늑약으로 대한 제국은 외교권을 빼앗겼다.',1,''],
+  ['을사늑약 소식에 상인은 상점 문을 닫고 학생은 등교를 거부했다.',1,''],
+  ['고종은 을사늑약이 무효임을 알리려고 헤이그에 특사를 보냈다.',1,''],
+  ['대한 제국 군대가 해산되자 의병 활동은 바로 사라졌다.',0,'군인들이 함께하면서 더욱 활발해졌어요.'],
+  ['안중근은 하얼빈역에서 이토 히로부미를 처단했다.',1,''],
+  ['조선 총독부는 우리 민족이 스스로 세운 기관이다.',0,'일제가 우리나라를 다스리려고 설치했어요.'],
+  ['일제는 헌병에게 경찰 일을 맡겨 사람들을 감시했다.',1,''],
+  ['토지 조사 사업으로 농민들은 자기 땅을 더 많이 갖게 되었다.',0,'많은 농민이 농사지을 땅을 잃었어요.'],
+  ['이회영은 전 재산을 들여 만주에 독립군을 기르는 학교를 세웠다.',1,'']
+];
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const MAX_COINS = MISSIONS.reduce((a,m)=>a+m.qs.length*3,0) + BINGO.length*3;
+const chOf = mi => CHAPTERS.find(c=>c.ms.includes(mi));
+const mLabel = mi => { const c=chOf(mi); return `${c.no} 미션 ${c.ms.indexOf(mi)+1}`; };
+
+/* ===================== 상태 ===================== */
+const KEY = APP.key+'_v1';
+const fresh = (no,n) => ({sid:'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), startedAt:Date.now(), act:0, last:Date.now(), bw:0, cur:-1, q:{}, done:Array(MISSIONS.length).fill(false), fin:false, no:no||'', name:n||'', coins:0, wr:{}, ans:{}});
+let S = fresh();
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.done) && s.sid) S = Object.assign(S, s); }catch(e){}
+S.last = Date.now();
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), hud = $('#hud');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const shuffled = a => { if(a.length<2) return a.slice(); let r; do{ r=shuffle(a); }while(r.every((v,i)=>v===a[i])); return r; };
+const norm = t => String(t).replace(/[\s『』「」《》'"]/g,'').toLowerCase();
+
+for(let i=0;i<16;i++){ const b=document.createElement('i');
+  b.style.cssText=`left:${Math.random()*105}vw;animation-duration:${10+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;
+  $('#petals').appendChild(b); }
+
+let AC;
+function beep(kind){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    ({ok:[660,880], bad:[220,160], win:[523,659,784,1047]}[kind]).forEach((f,i)=>{
+      const o=AC.createOscillator(), g=AC.createGain();
+      o.type = kind==='bad'?'sawtooth':'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(.15, AC.currentTime+i*.12);
+      g.gain.exponentialRampToValueAtTime(.001, AC.currentTime+i*.12+.25);
+      o.connect(g).connect(AC.destination); o.start(AC.currentTime+i*.12); o.stop(AC.currentTime+i*.12+.26);
+    });
+  }catch(e){}
+}
+function confetti(n=90){
+  const box=$('#confetti'), cols=['#f0b429','#2c4a7a','#c9533a','#f6b6c4','#fff'];
+  for(let i=0;i<n;i++){ const el=document.createElement('i');
+    el.style.left=Math.random()*100+'vw'; el.style.background=cols[i%cols.length];
+    el.style.animationDuration=(2+Math.random()*2.5)+'s'; el.style.animationDelay=Math.random()*.8+'s';
+    box.appendChild(el); setTimeout(()=>el.remove(),6000); }
+}
+
+/* ===================== 선생님께 보내기 (구글 시트) =====================
+   학생(기기ID)마다 한 줄. 문제를 풀 때마다 그 줄을 최신 내용으로 고쳐 써요.
+   이전 사회 웹앱들과 같은 양식: 구글시트_코드.gs + teacher.html + #sheet=주소 링크 */
+const SHEET_KEY = APP.key+'_sheet_url', RESULTS_KEY = APP.key+'_results', PENDING_KEY = APP.key+'_pending';
+const readJ = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+const writeJ = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const sheetUrl = () => { try{ return localStorage.getItem(SHEET_KEY) || ''; }catch(e){ return ''; } };
+(function readLink(){ // 선생님이 보낸 링크(#sheet=주소)를 받아 기억
+  const m = (location.hash+'&'+location.search).match(/sheet=([^&]+)/);
+  if(!m) return;
+  try{ const u=decodeURIComponent(m[1]); if(/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)) localStorage.setItem(SHEET_KEY,u); }catch(e){}
+  history.replaceState(null,'',location.pathname);
+})();
+
+// 문항 이름 (시트의 열 제목)
+const LABELS = [
+  ['옷차림 짝짓기','옷차림으로 알 수 있는 것','교통수단','인력거 이름','인력거가 많던 까닭'],
+  ['동지의 뜻','일제','편지 암호','동지 찾기','단원 순서','내가 만든 탐구 질문'],
+  ['손기정과 일장기','을사늑약까지 순서','늑약의 뜻','외교권','정당하지 않은 까닭','외교권 OX'],
+  ['백성들의 저항','의병','특사를 보낸 까닭','헤이그 특사 3명','회의장 OX','내가 고종이라면'],
+  ['해산된 군인들','의병 활동 OX','의병 활동의 특징','만주·연해주로 간 까닭','안중근','일어난 순서'],
+  ['식민지의 뜻','총독부','헌병 경찰','학교 모습 비교','토지 조사 사업 순서','그 시기 학교를 다녔다면'],
+  ['국외로 간 까닭','독립운동가와 한 일','독립운동가의 생활 OX','흥사단','감사 편지']
+];
+const isWrite = q => q.type==='short' || q.type==='letter';
+function buildRow(){
+  let ok=0, n=0; const writes={}, marks={};
+  MISSIONS.forEach((m,mi)=>m.qs.forEach((q,qi)=>{
+    const key=`${mLabel(mi).replace(' 미션 ','-')} ${LABELS[mi][qi]}`, w=S.wr[mi+'-'+qi]||0, solved=S.done[mi]||qi<(S.q[mi]||0);
+    if(isWrite(q)){ writes[key]=S.ans[mi+'-'+qi]||''; return; }
+    if(solved){ n++; if(!w) ok++; }
+    marks[key]= solved ? (w?`X(${w+1}번)`:'O') : (w?`푸는 중(틀림 ${w}번)`:'');
+  }));
+  const got=S.done.filter(Boolean).length;
+  const now = S.fin?'완료' : S.cur>=0&&!S.done[S.cur] ? `${mLabel(S.cur)} 진행 중` : got===MISSIONS.length?'최종 관문' : `차시 고르는 중`;
+  const row={'기기ID':S.sid,'학교':SCHOOL.name,'학년':SCHOOL.grade,'반':SCHOOL.cls,'번호':S.no,'이름':S.name,'진행':now};
+  CHAPTERS.forEach(c=>{ const k=c.ms.filter(i=>S.done[i]).length; row[c.no+' 차시']= k===c.ms.length?'완료':`미션 ${c.ms.length}개 중 ${k}개`; });
+  Object.assign(row,{'불씨':S.coins,'최대불씨':MAX_COINS,'칭호':S.fin?rankOf(S.coins):'','모은물건':`${MISSIONS.length}개 중 ${got}개`,'첫시도정답률(%)':n?Math.round(ok/n*100):''},writes,marks);
+  row['빙고 틀린 횟수']=S.fin?S.bw:'';
+  row['시작시각']=new Date(S.startedAt).toLocaleString('ko-KR');
+  row['걸린시간(분)']=Math.round((S.act||0)/60000);
+  return row;
+}
+
+let sendTimer=null, sending=false;
+// now=true 이면 바로, 아니면 8초 동안 모아서 한 번에 보냄 (한 반이 같이 풀어도 시트가 밀리지 않게)
+function sync(now){
+  if(!S.sid || !S.name) return;
+  const t=Date.now(); S.act=(S.act||0)+Math.min(t-(S.last||t),180000); S.last=t; save();   // 쉬는 시간은 빼고 계산
+  const all=readJ(RESULTS_KEY,{}); all[S.sid]=buildRow(); writeJ(RESULTS_KEY,all);
+  const p=readJ(PENDING_KEY,{}); p[S.sid]=t; writeJ(PENDING_KEY,p);
+  if(now){ clearTimeout(sendTimer); sendTimer=null; return flush(); }
+  if(!sendTimer) sendTimer=setTimeout(()=>{ sendTimer=null; flush(); },8000);
+}
+async function flush(){
+  const url=sheetUrl(); if(!url || sending) return; sending=true; let good=true;
+  for(let sid; good && (sid=Object.keys(readJ(PENDING_KEY,{}))[0]); ){
+    const mark=readJ(PENDING_KEY,{})[sid], row=readJ(RESULTS_KEY,{})[sid];
+    try{ if(row) await fetch(url,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});
+      const p=readJ(PENDING_KEY,{}); if(p[sid]===mark){ delete p[sid]; writeJ(PENDING_KEY,p); } }
+    catch(e){ good=false; }
+  }
+  sending=false; showSend(good);
+  if(!good && !sendTimer) sendTimer=setTimeout(()=>{ sendTimer=null; flush(); },30000);
+}
+function showSend(good){ const b=document.querySelector('#sendState'); if(!b) return;
+  b.textContent = !sheetUrl() ? '결과가 이 기기에 저장되었어요. 선생님 시트와 연결되지 않았으니 선생님께 화면을 보여 주세요.'
+    : good ? '선생님께 결과를 보냈어요!' : '아직 보내지 못했어요. 인터넷을 확인하고 다시 보내기를 눌러 주세요.'; }
+window.addEventListener('online', flush);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flush(); });
+
+function drawHud(){
+  hud.classList.remove('hidden');
+  const road = CHAPTERS.map(c=>`<div class="grp"><small>${c.no}</small><div class="gn">${c.ms.map(i=>`<div class="node ${S.done[i]?'done':(i===S.cur?'now':'')}">${S.done[i]?'✓':c.ms.indexOf(i)+1}</div>`).join('')}</div></div>`).join('<div class="seg"></div>')
+    + `<div class="seg"></div><div class="grp"><small>관문</small><div class="gn"><div class="node ${S.fin?'done':(S.cur===-2?'now':'')}">★</div></div></div>`;
+  const bag = MISSIONS.map((m,i)=> S.done[i] ? `<div class="slot has" title="${esc(m.item.name)}"><img src="${img(m.item.img)}" alt="${esc(m.item.name)}"></div>` : `<div class="slot">?</div>`).join('');
+  hud.innerHTML = `<div class="road">${road}</div><div class="bag">${bag}<span class="coin">불씨 ${S.coins}개</span><span class="who">${esc(S.no)}번 ${esc(S.name)}</span><button class="reset" id="homeBtn">차시 고르기</button></div>`;
+  $('#homeBtn').onclick = home;
+}
+const top0 = () => window.scrollTo(0,0);
+const started = () => S.coins>0 || Object.keys(S.q).length>0;
+
+function title(){
+  hud.classList.add('hidden'); top0();
+  const cont = started();
+  const nos = Array.from({length:30},(_,i)=>i+1).map(n=>`<option value="${n}" ${String(n)===String(S.no)?'selected':''}>${n}번</option>`).join('');
+  screen.innerHTML = `<div class="card center">
+    <div class="school">${CLASS_NAME} 친구들의 도전!</div><br>
+    <span class="tag">5-2 사회 3단원 · 3-1 ~ 3-3</span>
+    <img class="scene" src="${img('title')}" alt="등불이 켜진 1900년대 거리">
+    <h1>까비와 독립의 등불</h1>
+    ${kkabi(`${CLASS_NAME} 친구들, 어서 와! 꺼진 <b>독립의 등불</b>을 다시 켜려면 그때의 물건 7개가 필요해. 나랑 같이 찾으러 갈래?`)}
+    <p class="note">문제를 맞혀야 다음으로 갈 수 있어요. 한 번에 맞히면 불씨 3개!</p>
+    <div class="idrow"><select class="ans" id="no" aria-label="번호"><option value="">번호</option>${nos}</select>
+      <input class="ans" id="nm" maxlength="10" placeholder="이름" aria-label="이름" value="${esc(S.name)}"></div>
+    <div class="fb" id="fb"></div>
+    <div class="row"><button class="btn gold" id="go">${cont?'이어서 하기':'모험 시작'}</button>
+    ${cont?'<button class="btn ghost" id="new">새로 시작</button>':''}</div></div>`;
+  const start = f => {
+    const no=$('#no').value, n=$('#nm').value.trim();
+    if(!no || !n){ const fb=$('#fb'); fb.className='fb bad'; fb.textContent='번호와 이름을 모두 써 주세요!'; return; }
+    const changed = cont && (String(no)!==String(S.no) || n!==S.name);
+    if(f || changed){ if(cont && !confirm(f?'처음부터 새로 시작할까요? 모은 물건이 사라져요.':'번호나 이름이 달라요. 처음부터 새로 시작할까요?')) return; S=fresh(no,n); }
+    else { S.no=no; S.name=n; }
+    save(); beep('ok'); home(); sync(true);
+  };
+  $('#go').onclick = () => start(false);
+  if(cont) $('#new').onclick = () => start(true);
+}
+
+/* 차시 고르기: 어느 차시든 시작할 수 있고, 차시 안에서는 순서대로 */
+const isOpen = mi => { const ms=chOf(mi).ms, k=ms.indexOf(mi); return k===0 || S.done[ms[k-1]]; };
+function home(){
+  S.cur=-1; save(); drawHud(); top0();
+  const left = S.done.filter(d=>!d).length;
+  screen.innerHTML = `<div class="card"><h2 class="center">어느 차시를 공부할까요?</h2>
+    ${CHAPTERS.map(c=>{ const n=c.ms.filter(i=>S.done[i]).length;
+      return `<section class="chap ${n===c.ms.length?'clear':''}"><div class="chead"><span class="cno">${c.no}</span><div><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div><span class="cnt">${n===c.ms.length?'완료!':`${n} / ${c.ms.length}`}</span></div>
+      <div class="mlist">${c.ms.map((i,k)=>{ const d=S.done[i], o=isOpen(i);
+        return `<button class="mbtn ${d?'done':''}" data-i="${i}" ${o?'':'disabled'}><img src="${img(d?MISSIONS[i].item.img:MISSIONS[i].pic)}" class="${d?'it':''}" alt=""><span>미션 ${k+1}<br><b>${esc(MISSIONS[i].title)}</b><small>${d?'이야기 다시 보기':!o?'앞 미션을 먼저 풀어요':(S.q[i]?'이어서 풀기':'도전하기')}</small></span></button>`; }).join('')}</div></section>`; }).join('')}
+    <section class="chap gate"><div class="chead"><span class="cno">★</span><div><b>독립의 등불 켜기</b><small>${left?`물건 ${left}개를 더 모으면 열려요`:'물건 7개를 모두 모았어요!'}</small></div></div>
+      <div class="row" style="margin-top:8px"><button class="btn gold" id="gate" ${left?'disabled':''}>${S.fin?'수료증 다시 보기':'최종 관문 도전'}</button></div></section></div>`;
+  screen.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>story(+b.dataset.i,0));
+  $('#gate').onclick = () => S.fin ? ending() : gateIntro();
+}
+
+function story(mi, pi){
+  S.cur=mi; drawHud(); top0();
+  const M=MISSIONS[mi], last=pi===M.story.length-1, d=S.done[mi];
+  screen.innerHTML = `<div class="card">
+    <span class="tag">${mLabel(mi)}</span> <span class="qno">이야기 ${pi+1} / ${M.story.length}</span>
+    <h2>${esc(M.title)}</h2>
+    ${pi===0?`<img class="scene" src="${img(M.pic)}" alt="">`:''}
+    ${M.story[pi]}
+    <div class="row">${pi>0?'<button class="btn ghost" id="prev">이전</button>':''}
+      <button class="btn ${last?'gold':''}" id="next">${last?(d?'차시 고르기로':S.q[mi]>0?'문제로 돌아가기':'문제 도전!'):'다음'}</button></div></div>`;
+  if(pi>0) $('#prev').onclick = () => story(mi,pi-1);
+  $('#next').onclick = () => !last ? story(mi,pi+1) : d ? home() : ask(mi,S.q[mi]||0);
+}
+
+/* 문제 엔진: 맞혀야만 다음으로 */
+function ask(mi, qi){
+  const M=MISSIONS[mi];
+  S.cur=mi; S.q[mi]=qi; save();
+  if(qi>=M.qs.length) return reward(mi);
+  drawHud(); top0();
+  const Q=M.qs[qi]; let tries=0;
+  screen.innerHTML = `<div class="card">
+    <span class="tag">${mLabel(mi)} · ${esc(M.title)}</span>
+    <div class="qno">문제 ${qi+1} / ${M.qs.length}</div>
+    <div class="qtext">${esc(Q.q)}</div>
+    ${Q.pre?`<div class="secret">${esc(Q.pre)}<small>${esc(Q.preNote||'')}</small></div>`:''}<div id="body"></div><div class="fb" id="fb"></div><div class="row" id="ctl"></div></div>`;
+  const body=$('#body'), fb=$('#fb'), ctl=$('#ctl'), wk=mi+'-'+qi;
+  const wrong = () => { tries++; S.wr[wk]=(S.wr[wk]||0)+1; sync(); beep('bad'); fb.className='fb bad'; fb.textContent=`아쉬워요! 다시 도전해 보세요. 힌트: ${Q.hint}`; };
+  const right = (msg) => {
+    const got = tries===0?3:tries===1?2:1; S.coins+=got; S.q[mi]=qi+1; sync(); drawHud(); beep('ok');
+    fb.className='fb good'; fb.textContent= msg || `정답이에요! 불씨 ${got}개를 얻었어요.`;
+    body.querySelectorAll('button,input,textarea').forEach(e=>e.disabled=true);
+    ctl.innerHTML=`<button class="btn gold" id="nx">${qi===M.qs.length-1?'물건 받기':'다음 문제'}</button>`;
+    $('#nx').onclick=()=>ask(mi,qi+1); $('#nx').focus();
+  };
+  ctl.innerHTML=`<button class="btn ghost sm" id="bk">이야기 다시 보기</button>`;
+  $('#bk').onclick=()=>story(mi,0);
+  const addCheck = (fn,label='확인') => { const b=document.createElement('button'); b.className='btn'; b.textContent=label; b.onclick=fn; ctl.appendChild(b); };
+  const say = t => { fb.className='fb bad'; fb.textContent=t; };
+  const flash = b => { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),500); };
+
+  if(Q.type==='choice'){
+    body.innerHTML=`<div class="opts">${shuffle(Q.opts.map((_,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${esc(Q.opts[i])}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===Q.a){b.classList.add('ok');right();} else {b.classList.add('no');b.disabled=true;wrong();} });
+  }
+  else if(Q.type==='ox'){
+    body.innerHTML=`<div class="ox"><button class="opt o" data-v="O">O</button><button class="opt x" data-v="X">X</button></div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(b.dataset.v===Q.a){b.classList.remove('no');b.classList.add('ok');right();} else {flash(b);wrong();} });
+  }
+  else if(Q.type==='input'){
+    body.innerHTML=`<div class="center"><input class="ans" id="in" autocomplete="off" placeholder="${esc(Q.ph||'')}" ${Q.num?'inputmode="numeric"':''}></div>`;
+    const inp=$('#in'), chk=()=>{ if(!inp.value.trim()) return inp.focus(); Q.a.map(norm).includes(norm(inp.value))?right():(wrong(),inp.select()); };
+    addCheck(chk); inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing&&!inp.disabled) chk(); }; inp.focus();
+  }
+  else if(Q.type==='multi'){
+    body.innerHTML=`<div class="opts two">${shuffle(Q.opts.map((_,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${esc(Q.opts[i])}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
+    addCheck(()=>{ const sel=[...body.querySelectorAll('.opt.sel')].map(b=>+b.dataset.i).sort(); if(sel.join()===Q.a.join()){body.querySelectorAll('.opt.sel').forEach(b=>b.classList.add('ok'));right();} else wrong(); });
+  }
+  else if(Q.type==='order'){
+    const pool=shuffled(Q.items.map((_,i)=>i)); let seq=[];
+    body.innerHTML=`<div class="seq" id="seq"></div><div class="pills" id="pool"></div>`;
+    const draw=()=>{
+      $('#seq').innerHTML=seq.map((i,k)=>`<button class="pill" data-k="${k}">${k+1}. ${esc(Q.items[i])}</button>`).join('');
+      $('#pool').innerHTML=pool.map(i=>`<button class="pill pool ${seq.includes(i)?'used':''}" data-i="${i}">${esc(Q.items[i])}</button>`).join('');
+      $('#pool').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{seq.push(+b.dataset.i);draw();});
+      $('#seq').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{seq.splice(+b.dataset.k,1);draw();});
+    }; draw();
+    addCheck(()=>{ if(seq.length<Q.items.length) return say('카드를 모두 놓아 주세요!'); seq.every((v,k)=>v===k)?right():(wrong(),seq=[],draw()); });
+  }
+  else if(Q.type==='frames'){
+    const order=shuffled(Q.items.map((_,i)=>i)); let seq=[];
+    body.innerHTML=`<div class="frames">${order.map(i=>`<button class="frame" data-i="${i}"><span class="num"></span><img src="${img(Q.items[i][0])}" alt="">${esc(Q.items[i][1])}</button>`).join('')}</div>
+      <p class="center note">다시 누르면 번호가 빠져요.</p>`;
+    const draw=()=>body.querySelectorAll('.frame').forEach(b=>{ const k=seq.indexOf(+b.dataset.i); b.classList.toggle('on',k>=0); b.querySelector('.num').textContent=k>=0?k+1:''; });
+    body.querySelectorAll('.frame').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, k=seq.indexOf(i); if(k>=0) seq.splice(k,1); else seq.push(i); draw(); });
+    addCheck(()=>{ if(seq.length<Q.items.length) return say('그림을 모두 눌러 순서를 정해 주세요!'); seq.every((v,k)=>v===k)?right():(wrong(),seq=[],draw()); });
+  }
+  else if(Q.type==='match'){
+    const L=shuffle(Q.pairs.map((_,i)=>i)), R=shuffled(L); let pick=null, done=0;
+    body.innerHTML=`<div class="match">${L.map((l,k)=>{const p=Q.pairs[l],r=Q.pairs[R[k]];return `<button class="opt" data-s="L" data-i="${l}">${p[0]?`<img src="${img(p[0])}" alt="">`:''}<span>${esc(p[1])}</span></button><button class="opt" data-s="R" data-i="${R[k]}">${esc(r[2])}</button>`;}).join('')}</div>
+      <p class="center note">왼쪽을 누른 뒤, 알맞은 오른쪽을 눌러요.</p>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(b.dataset.s==='L'){ body.querySelectorAll('.opt.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); pick=b; return; }
+      if(!pick) return say('먼저 왼쪽을 골라 주세요!');
+      if(pick.dataset.i===b.dataset.i){ [pick,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true;}); pick=null; done++;
+        if(done===Q.pairs.length) right(); else { beep('ok'); fb.className='fb good'; fb.textContent='짝을 찾았어요! 계속해 보세요.'; }
+      } else { flash(b); wrong(); }
+    });
+  }
+  else if(Q.type==='sort'){
+    const items=shuffle(Q.items); let k=0;
+    const draw=()=>{ body.innerHTML=`<p class="center qno">${k+1} / ${items.length}</p><div class="sortcard">${esc(items[k][0])}</div><div class="bins">${Q.bins.map((t,i)=>`<button class="btn ${['','gold','red','ghost'][i%4]}" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+      body.querySelectorAll('.bins .btn').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===items[k][1]){ k++; if(k===items.length){ body.innerHTML='<div class="sortcard">모두 분류했어요!</div>'; right(); } else { beep('ok'); fb.className='fb good'; fb.textContent='맞았어요!'; draw(); } } else { const c=body.querySelector('.sortcard'); c.style.animation='none'; void c.offsetWidth; c.style.animation='shake .35s'; wrong(); } });
+    }; draw();
+  }
+  else if(Q.type==='pic'){
+    body.innerHTML=`<img class="qpic" src="${img(Q.pic)}" alt=""><div class="opts two">${shuffle(Q.opts.map((_,i)=>i)).map(i=>`<button class="opt" data-i="${i}" style="text-align:center">${esc(Q.opts[i])}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===Q.a){b.classList.add('ok');right();} else {b.classList.add('no');b.disabled=true;wrong();} });
+  }
+  else if(Q.type==='people'){
+    body.innerHTML=`<div class="secret">${Q.clues.map((c,i)=>`${i+1}. ${esc(c)}`).join('\n')}</div><div class="people">${shuffle(Q.opts.map((_,i)=>i)).map((i,k)=>`<button class="opt" data-i="${i}"><img src="${img(Q.opts[i])}" alt="${k+1}번 사람">${k+1}번</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===Q.a){b.classList.add('ok');right('동지를 찾았어요! "우리가 써 내려간 독립의 역사를 잘 기억해 주시오."');} else {b.classList.add('no');b.disabled=true;wrong();} });
+  }
+  else if(Q.type==='letter'){
+    body.innerHTML=`<textarea class="ans" id="in" maxlength="300" placeholder="${esc(Q.ph)}" aria-label="편지 쓰기">${esc(S.ans[wk]||'')}</textarea><p class="center" id="cnt" style="margin:6px 0"></p>`;
+    const inp=$('#in'), n=()=>inp.value.replace(/\s/g,'').length;
+    const up=()=>{ $('#cnt').innerHTML=`<b style="color:${n()>=Q.min?'var(--ok)':'var(--muted)'}">${n()}자</b> / ${Q.min}자 이상`; };
+    inp.oninput=up; up();
+    addCheck(()=>{ if(n()<Q.min) return say(`조금만 더 써 보세요! ${Q.min}자 이상 써요.`);
+      S.ans[wk]=inp.value.trim(); save(); right(`마음이 담긴 편지예요! 불씨 3개를 얻었어요. 예시: ${Q.ex}`); },'편지 보내기');
+  }
+  else if(Q.type==='short'){
+    const MAXC=15, MINC=6, prev=(S.ans&&S.ans[wk])||'';
+    body.innerHTML=`<div class="center"><input class="ans short" id="in" autocomplete="off" maxlength="${MAXC+5}" placeholder="15자 정도로 써 보세요" value="${esc(prev)}"><p id="cnt" style="margin:6px 0"></p></div>
+      <p class="center note">정답이 정해져 있지 않아요. 내 생각을 짧게 써요.</p>`;
+    const inp=$('#in'), n=()=>inp.value.replace(/\s/g,'').length;
+    const up=()=>{ const k=n(); $('#cnt').innerHTML=`<b style="color:${k>MAXC?'var(--red)':k>=MINC?'var(--ok)':'var(--muted)'}">${k}자</b> / 15자 정도`; };
+    inp.oninput=up; up();
+    const chk=()=>{ const k=n(); if(k<MINC) return say(`조금만 더 써 보세요! ${MINC}자 이상 써요.`); if(k>MAXC+3) return say('15자 정도로 짧게 줄여 보세요!');
+      S.ans=S.ans||{}; S.ans[wk]=inp.value.trim(); save();
+      right(`잘 썼어요! 불씨 3개를 얻었어요. 예시 답: ${Q.ex}`); };
+    addCheck(chk,'제출하기'); inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing&&!inp.disabled) chk(); }; inp.focus();
+  }
+}
+
+function reward(mi){
+  const M=MISSIONS[mi], C=chOf(mi);
+  const first = !S.done[mi];
+  if(first){ S.done[mi]=true; sync(true); }
+  const chDone = C.ms.every(i=>S.done[i]), left=S.done.filter(d=>!d).length;
+  drawHud(); top0(); beep('win'); confetti(40);
+  const nextM = C.ms[C.ms.indexOf(mi)+1], nextC = CHAPTERS.find(c=>c.ms.some(i=>!S.done[i]));
+  screen.innerHTML=`<div class="card center"><span class="tag">${chDone?`${C.no} 차시 완료!`:`${mLabel(mi)} 성공!`}</span>
+    <h2>물건을 찾았어요!</h2><img class="item" src="${img(M.item.img)}" alt="${esc(M.item.name)}">
+    <h2>${esc(M.item.name)}</h2><p>${left?`앞으로 ${left}개를 더 모으면 독립의 등불을 켤 수 있어요!`:'물건 7개를 모두 모았어요!'}</p>
+    ${chDone?`<div class="notebox"><b>${C.no} 배움 노트</b><ul>${C.note.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+    <div class="row">${chDone&&left?'<button class="btn ghost" id="stop">오늘은 여기까지</button>':''}<button class="btn gold" id="nx">${!chDone?'다음 미션으로':left?`${nextC.no} 공부하기`:'독립의 등불 켜러 가기'}</button></div></div>`;
+  $('#nx').onclick=()=> !chDone ? story(nextM,0) : left ? story(nextC.ms.find(i=>!S.done[i]),0) : gateIntro();
+  if($('#stop')) $('#stop').onclick=home;
+}
+
+function gateIntro(){
+  S.cur=-2; drawHud(); top0();
+  screen.innerHTML=`<div class="card center"><span class="tag red">최종 관문</span>
+    <img class="scene" src="${img('gate')}" alt="등불이 꺼진 기억의 집">
+    <h2>등불이 꺼진 기억의 집</h2>
+    ${kkabi('물건 7개를 다 모았구나! 마지막은 <b>기억 빙고</b>야. 옳은 설명은 O, 틀린 설명은 X를 눌러 줘. 빙고를 끝내면 등불이 켜져!')}
+    <div class="row"><button class="btn gold" id="nx">빙고 시작</button></div></div>`;
+  $('#nx').onclick=bingo;
+}
+
+function bingo(){
+  drawHud(); top0();
+  const done=Array(9).fill(false); let cur=0, tries=0, wrongs=0, got=0;
+  screen.innerHTML=`<div class="card"><span class="tag red">최종 관문 · 기억 빙고</span>
+    <div class="qtext" style="margin-top:8px">옳은 설명의 칸만 빙고가 돼요!</div>
+    <div class="bingo" id="bg"></div><div id="q"></div><div class="fb" id="fb"></div></div>`;
+  const fb=$('#fb');
+  const draw=()=>{
+    const ok=i=>done[i]&&BINGO[i][1], lines=LINES.filter(l=>l.every(ok)).flat(), all=done.every(Boolean);
+    $('#bg').innerHTML=BINGO.map((b,i)=>`<button data-i="${i}" class="${done[i]?(b[1]?((all&&lines.includes(i))?'line':'t'):'f'):(i===cur?'cur':'')}">${done[i]?(b[1]?'O':'X'):i+1}</button>`).join('');
+    $('#bg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(!done[i]&&i!==cur){cur=i;tries=0;fb.className='fb';draw();} });
+    if(all) return askLines(LINES.filter(l=>l.every(ok)).length);
+    $('#q').innerHTML=`<div class="qtext">${cur+1}. ${esc(BINGO[cur][0])}</div><div class="ox"><button class="opt o" data-v="1">O</button><button class="opt x" data-v="0">X</button></div>`;
+    $('#q').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.v===BINGO[cur][1]){ got+=tries?1:3; tries=0; beep('ok'); done[cur]=true;
+        fb.className='fb good'; fb.textContent='정답이에요! '+BINGO[cur][2];
+        const n=done.indexOf(false); if(n>=0) cur=n; draw();
+      } else { tries++; wrongs++; beep('bad'); fb.className='fb bad'; fb.textContent='다시 생각해 보세요! 공부한 내용을 떠올려 보세요.'; }
+    });
+  };
+  const askLines=n=>{
+    $('#q').innerHTML=`<div class="qtext">완성된 빙고는 몇 줄인가요?</div><div class="opts two">${[1,2,3,4].map(v=>`<button class="opt" data-v="${v}" style="text-align:center">${v}줄</button>`).join('')}</div>`;
+    $('#q').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(+b.dataset.v===n) opening(wrongs,got); else { b.classList.add('no'); b.disabled=true; wrongs++; beep('bad'); fb.className='fb bad'; fb.textContent='가로, 세로, 대각선 줄을 모두 세어 보세요!'; } });
+  };
+  draw();
+}
+
+function rankOf(c){ const r=c/MAX_COINS; return r>=.9?'으뜸 등불지기':r>=.75?'빛나는 등불지기':r>=.55?'성실한 등불지기':'새싹 등불지기'; }
+function opening(wrongs, got){
+  // 불씨와 통과 기록은 여기서 한 번만 저장 (새로고침해도 두 번 더해지지 않음)
+  if(!S.fin){ S.coins+=got; S.fin=true; S.bw=wrongs; sync(true); }
+  drawHud(); top0(); beep('win');
+  screen.innerHTML=`<div class="card center"><h2>등불을 하나씩 켜요!</h2>
+    <img class="scene" src="${img('gate')}" alt="">
+    <div class="locks" id="lighting">${MISSIONS.map((m,i)=>`<img src="${img(m.item.img)}" alt="" style="animation-delay:${i*.2}s">`).join('')}</div></div>`;
+  setTimeout(()=>{ if($('#lighting')){ ending(); beep('win'); confetti(150); } },2400);
+}
+
+function ending(){
+  S.cur=-2; drawHud(); top0();
+  const ans = MISSIONS.flatMap((m,mi)=>m.qs.map((q,qi)=>S.ans[mi+'-'+qi]?`<div class="qa"><b>${esc(q.q)}</b>${esc(S.ans[mi+'-'+qi])}</div>`:'')).join('');
+  screen.innerHTML=`<div class="card center">
+    <img class="scene" src="${img('gateopen')}" alt="등불이 환하게 켜진 기억의 집">
+    <h1>독립의 등불이 켜졌어요!</h1>
+    <div class="cert"><img src="${img('award')}" alt="" style="width:120px;height:120px;object-fit:contain"><br>
+      <span class="tag red">등불지기 수료증</span>
+      <h2>${esc(CLASS_NAME)} ${esc(S.no)}번 ${esc(S.name)}</h2>
+      <p>위 어린이는 을사늑약과 의병 운동, 일제의 강압적인 통치와 국외 독립운동을 성실히 공부하여, 나라를 지키려고 애쓴 사람들을 기억하는 등불지기가 되었습니다.</p>
+      <div class="locks">${MISSIONS.map(m=>`<img src="${img(m.item.img)}" alt="${esc(m.item.name)}">`).join('')}</div>
+      <p class="jua" style="font-size:1.5em;margin:0">${rankOf(S.coins)} · 불씨 ${S.coins}개</p></div>
+    ${ans?`<h2 style="margin-top:20px">내가 쓴 생각</h2><div class="letterbox">${ans}</div>`:''}
+    <h2 style="margin-top:20px">배움 노트</h2>
+    ${CHAPTERS.map(c=>`<div class="notebox"><b>${c.no} ${esc(c.title)}</b><ul>${c.note.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}
+    ${kkabi('다음 시간에는 <b>3·1 운동과 대한민국 임시 정부</b>를 배울 거야. 또 만나!')}
+    <p class="sendstate" id="sendState" role="status"></p>
+    <div class="row"><button class="btn" id="resend">선생님께 다시 보내기</button><button class="btn ghost" id="toHome">차시 고르기로</button></div></div>`;
+  $('#toHome').onclick=home;
+  $('#resend').onclick=()=>{ $('#sendState').textContent='보내는 중이에요…'; sync(true); if(!sheetUrl()) showSend(false); };
+  showSend(!Object.keys(readJ(PENDING_KEY,{})).length);
+}
+
+if(Object.keys(readJ(PENDING_KEY,{})).length) flush();
+title();
+</script>
+</body>
+</html>
